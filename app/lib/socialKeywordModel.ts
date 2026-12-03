@@ -2,7 +2,6 @@ import { ModelProviderConfigError, resolveModelProviderConfig } from '../config/
 import { selectModelSocialKeywords, SocialKeywordOutputError, type SocialHotTitle } from './discovery.ts';
 import { buildThinkingRequestOptions, buildTokenLimitRequestOptions, getNoThinkPromptSuffix } from './modelProvider.ts';
 import { stripThinkContent } from './thinkFilter.ts';
-import { getSafeModelErrorDetails } from './modelRequestDiagnostics.ts';
 
 const SYSTEM_PROMPT = [
   '你在给一个探索网站挑热榜入口。从每条标题中选一个最值得探索的原文主题。',
@@ -15,8 +14,6 @@ const SYSTEM_PROMPT = [
 
 const FAILURE_REASON = {
   model_config: 'provider_config_failed',
-  model_request_headers: 'invalid_request_headers',
-  model_request_body: 'request_body_failed',
   model_request: 'request_failed',
   model_http: 'http_error',
   model_response_json: 'invalid_response_json',
@@ -37,33 +34,28 @@ export async function extractSocialKeywords(titles: readonly SocialHotTitle[]) {
   try {
     const provider = resolveModelProviderConfig('free');
     const input = JSON.stringify(titles.map(({ title }, index) => ({ id: index + 1, title })));
+    attempt.phase = 'model_request';
     attempt.provider = provider.id;
     attempt.model = provider.model.id;
-    attempt.phase = 'model_request_headers';
-    // Validate locally before fetch so malformed credentials are distinguishable from transport failures.
-    const headers = new Headers({ 'Content-Type': 'application/json', Authorization: `Bearer ${provider.apiKey}` });
-    attempt.phase = 'model_request_body';
-    const body = JSON.stringify({
-      model: provider.model.id,
-      messages: [
-        { role: 'system', content: SYSTEM_PROMPT },
-        { role: 'user', content: input + getNoThinkPromptSuffix(provider.model.protocol) },
-      ],
-      temperature: 0.1,
-      ...buildTokenLimitRequestOptions(provider.model.tokenLimitParameter, 1600),
-      ...buildThinkingRequestOptions(provider.model.protocol),
-    });
-    signal = AbortSignal.timeout(45_000);
-    attempt.phase = 'model_request';
     // The production compiler removes console.info.
     process.stdout.write(`[social-hot-search] ${JSON.stringify({ ...attempt, expectedItems: titles.length })}\n`);
+    signal = AbortSignal.timeout(45_000);
     const response = await fetch(provider.baseUrl, {
       method: 'POST',
-      headers,
-      body,
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${provider.apiKey}` },
       cache: 'no-store',
       redirect: 'error',
       signal,
+      body: JSON.stringify({
+        model: provider.model.id,
+        messages: [
+          { role: 'system', content: SYSTEM_PROMPT },
+          { role: 'user', content: input + getNoThinkPromptSuffix(provider.model.protocol) },
+        ],
+        temperature: 0.1,
+        ...buildTokenLimitRequestOptions(provider.model.tokenLimitParameter, 1600),
+        ...buildThinkingRequestOptions(provider.model.protocol),
+      }),
     });
     attempt.phase = 'model_http';
     attempt.httpStatus = response.status;
@@ -97,7 +89,6 @@ export async function extractSocialKeywords(titles: readonly SocialHotTitle[]) {
     console.warn('[social-hot-search]', JSON.stringify({
       ...attempt,
       outcome: 'failed',
-      ...getSafeModelErrorDetails(error),
       reason: classifiedError?.reason ?? (signal?.aborted ? 'timeout' : FAILURE_REASON[attempt.phase]),
       expectedItems: titles.length,
       outputItems: error instanceof SocialKeywordOutputError ? error.outputItems : undefined,
