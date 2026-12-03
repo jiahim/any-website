@@ -3,7 +3,8 @@
   "git": {
     "deploymentEnabled": {
       "codex/stream-completion": false,
-      "codex/restore-site-feedback": false
+      "codex/restore-site-feedback": false,
+      "codex/social-hot-words-repair": false
     }
   },
   "functions": {
