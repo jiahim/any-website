@@ -491,14 +491,14 @@ export default function Home() {
         <div className="max-w-5xl mx-auto px-5 sm:px-8">
           <div className="py-10 sm:py-12">
             <p className="mb-5 text-[11px] uppercase tracking-[0.15em] text-[#a8a29e]">
-              顺路看看
+              友情链接
             </p>
             <nav aria-label="友情链接" className="grid gap-px overflow-hidden border border-[#e7e0d6] bg-[#e7e0d6]">
               <a
-                href="https://www.jiahim.com"
+                href="https://jiahim.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group flex items-center justify-between gap-5 bg-[#faf6f0] px-5 py-5 transition-colors duration-300 hover:bg-white sm:px-6 sm:py-6"
+                className="group flex items-center justify-between gap-5 bg-[#faf6f0] px-5 py-5 transition-colors duration-300 hover:bg-white focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#d94f2b] sm:px-6 sm:py-6"
               >
                 <span>
                   <span className="block text-[11px] uppercase tracking-[0.12em] text-[#a8a29e]">
