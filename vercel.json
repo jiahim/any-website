@@ -2,9 +2,9 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "git": {
     "deploymentEnabled": {
+      "codex/social-hot-words-repair": false,
       "codex/stream-completion": false,
-      "codex/restore-site-feedback": false,
-      "codex/social-hot-words-repair": false
+      "codex/restore-site-feedback": false
     }
   },
   "functions": {
