@@ -6,7 +6,8 @@
       "codex/stream-completion": false,
       "codex/restore-site-feedback": false,
       "codex/social-hot-words-footer": false,
-      "codex/page-prompt-quality": false
+      "codex/page-prompt-quality": false,
+      "codex/feedback-experience-latest": false
     }
   },
   "functions": {
