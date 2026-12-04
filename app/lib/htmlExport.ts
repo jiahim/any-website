@@ -1,3 +1,5 @@
+import { addGeneratedImageRecovery } from './generatedImages.ts';
+
 /**
  * 清理 AI 输出中可能包含的 Markdown 代码块标记。
  */
@@ -40,7 +42,7 @@ function buildHeadMetadata(path: string): string {
 /**
  * 清洗模型输出，并保证文档包含 UTF-8 charset 与非空 title。
  */
-export function buildDownloadHtml(streamData: string, path: string): string {
+function buildDocumentHtml(streamData: string, path: string): string {
   const html = cleanMarkdownCodeBlock(streamData);
   const headMatch = html.match(/<head\b[^>]*>/i);
 
@@ -84,6 +86,10 @@ export function buildDownloadHtml(streamData: string, path: string): string {
   }
 
   return `${html.slice(0, headStart)}${metadata}${html.slice(headStart)}`;
+}
+
+export function buildDownloadHtml(streamData: string, path: string): string {
+  return addGeneratedImageRecovery(buildDocumentHtml(streamData, path));
 }
 
 /**

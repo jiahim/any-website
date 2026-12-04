@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useCallback } from "react";
 import { cleanMarkdownCodeBlock } from "@/app/lib/htmlExport";
+import { installGeneratedImageRecovery } from "@/app/lib/generatedImages";
 
 interface IframeRendererProps {
   streamData: string;
@@ -23,6 +24,7 @@ export default function IframeRenderer({
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [iframeHeight, setIframeHeight] = useState<number>(200);
   const observerRef = useRef<ResizeObserver | null>(null);
+  const recoveredImagesRef = useRef(new Map<string, string>());
 
   /**
    * 从父侧直接测量 iframe 内容高度
@@ -107,6 +109,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; p
 
     let linkClickHandler: ((e: MouseEvent) => void) | null = null;
     let iframeDoc: Document | null = null;
+    let stopImageRecovery: (() => void) | undefined;
 
     try {
       const doc = iframe.contentDocument || iframe.contentWindow?.document;
@@ -116,6 +119,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; p
         doc.close();
 
         iframeDoc = doc;
+        stopImageRecovery = installGeneratedImageRecovery(doc, recoveredImagesRef.current);
 
         // 拦截 iframe 内所有链接点击，防止 iframe 内导航产生多个浮标
         linkClickHandler = handleLinkClick;
@@ -156,6 +160,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; p
     }
 
     return () => {
+      stopImageRecovery?.();
       if (linkClickHandler && iframeDoc) {
         try {
           iframeDoc.removeEventListener('click', linkClickHandler, true);
