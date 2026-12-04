@@ -7,7 +7,8 @@
       "codex/restore-site-feedback": false,
       "codex/social-hot-words-footer": false,
       "codex/page-prompt-quality": false,
-      "codex/feedback-experience-latest": false
+      "codex/feedback-experience-latest": false,
+      "codex/generated-image-recovery": false
     }
   },
   "functions": {
