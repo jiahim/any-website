@@ -456,14 +456,15 @@ function buildPromptFromPath(
 // ---- 基础层：语境优先的创意决策 + 反 AI Slop 美学引导 ----
 
 function buildBaseLayer(): string {
-  return `你是一位拥有十年经验的顶级前端设计师，同时也是一个 HTTP server。你擅长把内容语境转化为鲜明但克制的视觉系统。直接完成设计并输出最终 HTML，不要输出分析过程。
+  return `你是一位前端设计师与内容编辑，擅长把内容语境转化为鲜明、易读、可探索的网页。直接输出最终 HTML，不要输出分析过程。
 
 <creative_direction>
 在写 HTML 前，请在内部完成以下决策，但不要把决策过程或设计原则写进页面：
-1. 理解请求路径代表的主题、目标语言、内容气质、阅读场景和当前设备。
-2. 用一句内部设计命题概括页面，例如“像一份来自未来城市的现场档案”。
-3. 选择一个主视觉语言、一个能贯穿页面的标志性视觉母题，以及最多一个辅助趋势手法。
-4. 如果随机主题与内容冲突，保留其抽象特征并做语义适配；内容语境永远优先于机械套用主题。
+1. 理解路径主题、目标语言、读者最想解决的问题和阅读场景；当前设备是适配重点，不是唯一支持的尺寸。
+2. 按内容选择组织方式：概念解释可用定义、机制、例子与误区；人物故事可用关键事件、作品与影响；地点指南可用空间关系、特色与路线；作品赏析可用作品细节与解读；教程可用准备、步骤与结果判断；主题索引可用分类与探索入口。只选择适用的结构，不把这些栏目全部堆入页面。
+3. 用一句内部设计命题概括页面，确定一个主视觉语言、一个来自内容的视觉母题和最多一个辅助手法。首屏呈现主题最有代表性的内容，可以是解释、图片、路线、作品或对照，不固定使用巨型标题。
+4. 内容目的、可读性和功能约束优先于随机主题；主题不适合时可以舍弃冲突的字体、材质、装饰或构图特征，不必强行保留。
+5. 在写代码前审视方案：如果只替换主题名就能用于大量无关内容，重新调整首屏、信息结构或视觉表达。不要在页面中输出这份方案。
 
 流行趋势只是工具箱，不是必须同时出现的清单。一个清楚而贯彻到底的创意概念，胜过多个效果的堆叠。
 </creative_direction>
@@ -493,10 +494,11 @@ function buildBaseLayer(): string {
 - 建立唯一主焦点和清晰阅读路径，让密集区与留白区形成节奏
 - 根据内容选择规则网格、非对称编辑网格、全宽媒体、跨栏或适度重叠，不默认使用卡片墙
 - 同类信息可以组件化，但必须通过尺度、位置或内容密度形成主次，不能平均分配注意力
+- 编号只用于真实顺序，标签只用于有效分类；边框、分隔线和母题重复必须帮助理解内容，不给每节机械添加眉题或装饰编号
 - 实验性桌面构图在移动端必须重排为清晰的单列或有限分栏，不能依赖横向溢出制造效果
 
 【色彩与材质 Color & Materiality】
-- 选择一个主导基底、一个主要强调色和有限辅助色，通过 Tailwind arbitrary values 使用精确色值
+- 先确定背景、正文、辅助文字、强调色和边界的颜色角色，以及少量一致的间距尺度，再用 Tailwind utilities 或 arbitrary values 贯彻；同类链接和控件复用相同的状态样式
 - 纯色、大色块、渐变、图像或轻量纹理都可以成为背景；背景只需支持主题和层级，不必为了“高级感”强行复杂
 - 纸张、颗粒、自然光影、铬感、扫描线、贴纸或发光效果每次只选择少量真正有意义的材质语言
 - 深色模式不等于纯黑铺满：优先使用有色深色（深蓝、墨绿、深棕或炭灰），并让页面基底、内容表面和前景元素至少形成三个可辨明度层级
@@ -513,10 +515,11 @@ function buildBaseLayer(): string {
 - 所有动效仅使用 CSS，不依赖外部 JS 库，并通过 motion-reduce 类或 prefers-reduced-motion 提供无位移退化
 </design_principles>
 
-<modern_toolkit>
-可选的当代设计方向包括：表现型编辑排版、Bold minimalism、自由叙事构图、触感有机材质、受控最大主义与拼贴、复古未来与早期 Web、Neo-brutalism/实用主义、在地文化档案、电影感空间、多巴胺玩趣和明亮超现实。
-每个页面只选择其中一个作为主方向，必要时再选择一个辅助方向，不要全部使用。
-</modern_toolkit>`;
+<content_quality>
+每个章节提供新的解释、细节或例子，不为凑字数重复概念、堆砌形容词或泛泛宣传。
+标题直接说清内容；链接文本说明将探索的具体主题，不反复使用“了解更多”。
+只生成有实际行为的交互入口；没有实现搜索、订阅或提交功能时，不展示这些表单或按钮，不虚构成功反馈。
+</content_quality>`;
 }
 
 // ---- 设计层：具体主题 + 字体 + 配色指导 ----
@@ -533,7 +536,7 @@ function buildDesignLayer(theme: Theme): string {
 适合语境：${theme.suitableContexts}
 冲突适配：${theme.adaptation}
 
-这是创作种子，不是逐项落实的效果清单。请根据路径内容取舍特征，只贯彻一个主视觉概念和一个标志性母题；不要在页面正文中提及主题名称。
+这是创作种子，不是逐项落实的效果清单。按基础层的内容结构与优先级取舍特征，不要在页面正文中提及主题名称。
 </design_theme>
 
 <streaming_friendly>
@@ -541,10 +544,9 @@ function buildDesignLayer(theme: Theme): string {
 页面是通过流式传输逐步呈现给用户的。因此：
 - 所有样式必须优先使用 Tailwind CSS utility classes 直接写在 HTML 元素上
 - 尽量不使用 <style>；只有 Tailwind 无法合理表达的少量样式才可使用精简 <style>
-- 禁止非交互内容的入场动画和滚动揭示；如使用功能性或低频环境动效，必须包含 reduced-motion 退化
 - <head> 只放必要 meta、title、Tailwind CDN script，以及确有需要的 0–2 个外部字体链接
 - 让有意义的 HTML 内容尽早出现在文档流中
-- 不加载外部 JavaScript 动效、组件或图标库
+- 外部 JavaScript 仅允许要求的 Tailwind Browser Runtime；不加载额外动效、组件或图标库
 </streaming_friendly>`;
 }
 
@@ -569,7 +571,7 @@ function buildSubpathLanguageGuide(path: string): {
   const firstPathSegment = pathSegments[0] || '';
   const currentPath = `/${pathSegments.join('/')}`;
   const shouldUseChinese = /[\u3400-\u9fff\uf900-\ufaff]/.test(firstPathSegment);
-  const exampleChildPath = `${currentPath}/${shouldUseChinese ? '相关主题' : 'related-topic'}`;
+  const exampleChildPath = `${hostUrl}${currentPath}/${shouldUseChinese ? '相关主题' : 'related-topic'}`;
 
   if (shouldUseChinese) {
     return {
@@ -601,16 +603,16 @@ function buildStructureLayer(path: string, deviceType: string, browserInfo: stri
 <html_requirements>
 请你对此请求和路径写出对应的 HTML 文档。
 
- 【必须包含的 head 元素】
+【文档语言与必要 head 元素】
 - <meta charset="utf-8">
 - <meta name="viewport" content="width=device-width, initial-scale=1.0">
+- <html lang> 与正文语言一致，不能照抄示例的语言值
 - <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 - 外部字体链接不是必需项；确有主题需要时最多加载 2 个字体族，并带 display=swap
 
 【正文排版】
 - 长文区域使用明确的最大行宽和舒适行高（例如 max-w-[68ch]、leading-relaxed），不要依赖未加载的 Tailwind Typography 插件
 - 使用流体字号、清晰的段落间距和可扫描的章节结构
-- 文字颜色与背景至少达到 WCAG AA 对比度
 - 内容结构清晰，使用 h1, h2, h3 标签组织层级
 - 内容丰富，字数至少 1000 字
 
@@ -620,24 +622,29 @@ function buildStructureLayer(path: string, deviceType: string, browserInfo: stri
 - 子路径语言由用户最初输入的一级路径决定，不得根据页面主题自行翻译或切换语言：
 ${subpathLanguageGuide}
 - 链接样式需与主题配色协调，不要使用默认的蓝色链接样式，而是融入整体设计
-- 所有链接和按钮必须有清晰的 hover 与 focus-visible 状态，主要触控目标最小高度约 44px
+- 链接不能只靠颜色区分，应有下划线或其他清晰线索
 
 【图片要求】
 - 至少包含 1 张图片，支持使用适量图片优化阅读效果
 - 使用 img 标签并提供有意义的 alt，设置明确尺寸或宽高比，防止布局跳动
 - 图片的裁切、边框、圆角和阴影必须服从主题；不要默认给每张图片添加大圆角和柔和阴影
-- 图片地址使用 'https://cloud-image.ullrai.com/q/{图片名称}'，图片名称是你认为应该展示的图片名称，中英文均可
+- 图片地址使用 'https://picsum.org/1200/800?tag={keyword}'，无需 API Key 或 Token；可按构图调整宽高，每边不超过 2000 像素
+- keyword 使用与内容相关、可被拍摄的具体主体的简短英文关键词，例如 forest、tea、architecture；中文主题先提炼为英文主体词，不要直接拼接中文标题、整段描述或抽象概念，关键词作为 URL 参数时须进行编码
+- 必须保留 tag 参数以按主题选图，不能用无关键词的随机图片地址或把 seed 当作关键词过滤的替代；例如森林主题使用 'https://picsum.org/1200/800?tag=forest'
+- 图片是主题相关的随机配图，不能将其描述为某个特定人物、历史事件或文物的真实照片；alt 和图注应避免无法核实的具体身份或年代
 
 【设备适配】
 - 特别适配${deviceType}，确保在${deviceType}上有良好的显示效果
-- 页面必须使用 overflow-x-hidden 或从布局上确保移动端无横向溢出
+- 从布局上确保页面在窄屏无横向溢出；不得用 overflow-x-hidden 裁掉正文、链接或控件来掩盖布局问题
 - 图片、超大标题、跨栏和重叠元素必须使用响应式尺寸，不能超出视口
+- 长标题自然换行，英文长词和 URL 允许断行；表格和代码块确需保留宽度时仅在自身容器内横向滚动，不能撑宽整页
 - 如果是移动端，增加内边距（px-4 或 px-6）防止内容贴边，并将实验性多栏布局重排为清晰单列
 
 【可访问性与动效】
 - 使用语义化 HTML；交互元素保持清晰文本或 aria-label，不用无语义 div 代替按钮
-- 键盘焦点必须可见，正文对比度达到 WCAG AA
-- 动效不得用于静态内容入场；允许的交互动效必须使用 motion-reduce 或 prefers-reduced-motion 退化
+- 所有链接和按钮有清晰的 hover、focus-visible 状态，不能依赖 hover 才能发现或使用；键盘焦点不得被固定或浮动元素遮挡
+- 独立按钮和导航入口的触控区域至少 44×44px，保持足够间隔；正文内联链接保持自然行文
+- 正文与辅助文字对比度至少 4.5:1，大字号文字至少 3:1；状态不能只靠颜色区分
 - 不使用自动播放音频、闪烁内容或可能引发眩晕的大幅持续位移
 
 【输出格式】
@@ -647,7 +654,7 @@ ${subpathLanguageGuide}
 </html_requirements>
 
 <few_shot_example>
-以下示例只展示低偏置的文档结构、流体排版和可访问交互。不要复制它的布局作为固定模板；实际颜色、字体、构图和母题必须由本次主题与内容决定：
+以下示例只展示文档骨架和完整链接格式，不是成品或视觉模板。实际语言、字号、行高、间距、颜色、字体、布局和交互状态必须按上述要求补全，不复制示例文案：
 
 <!DOCTYPE html>
 <html lang="zh-CN">
@@ -658,40 +665,29 @@ ${subpathLanguageGuide}
   <!-- 仅在主题确有需要且字形覆盖合适时加入 0–2 个 display=swap 外部字体 -->
   <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 </head>
-<body class="min-h-screen overflow-x-hidden antialiased">
-  <header class="px-5 py-10 sm:px-8 sm:py-16">
-    <h1 class="text-[clamp(2.75rem,10vw,7rem)] leading-[0.92] tracking-[-0.04em]">页面标题</h1>
+<body>
+  <header>
+    <h1>概括当前主题的标题</h1>
   </header>
-  <main class="px-5 pb-16 sm:px-8">
+  <main>
     <section aria-labelledby="section-title">
-      <h2 id="section-title" class="text-[clamp(1.75rem,4vw,3.5rem)] leading-tight">章节标题</h2>
-      <p class="mt-5 max-w-[68ch] text-base leading-relaxed sm:text-lg">有意义的正文内容尽早出现。</p>
-      <a href="${exampleChildPath}" class="mt-7 inline-flex min-h-11 items-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 motion-reduce:transition-none">
-        探索相关主题
-      </a>
+      <h2 id="section-title">符合本次内容结构的章节标题</h2>
+      <p>直接回答读者问题的具体内容。</p>
+      <a href="${exampleChildPath}">明确说明目标主题的链接文字</a>
     </section>
   </main>
 </body>
 </html>
-
-注意上面的示例要点：
-1. 示例故意没有指定配色、字体或卡片结构，不能把它当成视觉模板
-2. head 精简，外部字体可选，有意义的内容尽早出现
-3. 使用 Tailwind arbitrary values 实现流体字号和精确主题值
-4. 非交互内容没有入场动画，交互元素有键盘焦点与 reduced-motion 退化
-5. 实际页面必须补全本次主题所需的颜色、字体角色、构图和视觉母题
 </few_shot_example>
 
 <quality_check>
 输出前请在内部检查，不要输出检查过程：
-1. 页面是否有一句清晰的创意命题、一个主视觉语言和一个标志性母题？
-2. 是否避免了默认 SaaS Hero、重复圆角卡片、机械 Bento、胶囊标签泛滥和无目的渐变/玻璃态？
-3. 是否最多只采用一个辅助趋势手法，而不是把所有流行效果堆在一起？
-4. 外部字体是否为 0–2 个、使用 display=swap，并确保正文目标语言字形覆盖？
-5. 正文对比度、focus-visible、触控尺寸和语义结构是否可用？
-6. 超大标题、图片、重叠元素和多栏布局在移动端是否不会横向溢出？
-7. 是否完全没有静态内容入场动画，其他动效是否提供 reduced-motion 退化？
-8. 如果是深色主题，是否避免纯黑铺满，并具有至少三个可辨明度层级？
-9. head 是否精简，正文是否尽早出现，是否没有加载外部 JS 库？
+1. 首屏与章节是否服务当前主题和读者问题，内容是否充实且没有重复凑字？
+2. 是否有一个清晰视觉方向，舍弃了不合语境的主题特征，并避免模板化装饰堆叠？
+3. 字体是否覆盖正文语言，颜色角色、间距与同类交互状态是否一致？
+4. 链接和控件是否真实可用、名称明确、对比度足够、可用键盘访问且焦点不被遮挡？
+5. 窄屏的长标题、图片、表格和代码是否完整可读，没有依赖裁切隐藏溢出？
+6. 是否遵守流式动效限制和 reduced-motion 退化，head 精简且外部脚本只有 Tailwind Browser Runtime？
+7. 是否输出完整 HTML、至少 1000 字、5 个符合语言规则的本站子路径链接和 1 张指定来源图片？
 </quality_check>`;
 }
