@@ -1,4 +1,3 @@
-import sharp from 'sharp';
 import {
   feedbackLength, isScreenshotMimeType, MAX_FEEDBACK_BODY_BYTES, MAX_FEEDBACK_LENGTH,
   MAX_SCREENSHOT_BYTES, type ScreenshotMimeType,
@@ -88,6 +87,8 @@ async function validateScreenshot(value: unknown) {
   if (!isStaticImage(bytes, mimeType)) throw new FeedbackInputError('截图格式不符或包含动画');
 
   try {
+    // Text-only feedback does not need to initialize the native image decoder.
+    const { default: sharp } = await import('sharp');
     const image = sharp(bytes, { limitInputPixels: MAX_PIXELS, failOn: 'warning' });
     const metadata = await image.metadata();
     if (`image/${metadata.format}` !== mimeType || (metadata.pages ?? 1) > 1) throw new Error('format');

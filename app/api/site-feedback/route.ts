@@ -2,7 +2,6 @@ import { after, NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/app/lib/prisma';
 import { FeedbackInputError, readFeedbackBody, validateFeedback } from '@/app/lib/siteFeedbackInput';
 import { feedbackMailEnabled } from '@/app/lib/siteFeedbackMail';
-import { enqueueFeedbackMail } from '@/app/lib/siteFeedbackQueue';
 import { getVisitor, isSameOrigin } from '@/app/lib/visitor';
 
 const HOURLY_LIMIT = 5;
@@ -13,12 +12,24 @@ function json(message: string, status: number) {
 }
 
 export async function POST(request: NextRequest) {
-  if (!isSameOrigin(request)) return json('请求来源无效', 403);
+  const started = performance.now();
+  const timings: string[] = [];
+  function reply(message: string, status: number) {
+    const response = json(message, status);
+    response.headers.set('Server-Timing', [...timings, `total;dur=${(performance.now() - started).toFixed(1)}`].join(', '));
+    return response;
+  }
+  if (!isSameOrigin(request)) return reply('请求来源无效', 403);
   const visitor = getVisitor(request);
-  if (!visitor.exists) return json('请允许本站使用 Cookie，再刷新页面后重试', 403);
+  if (!visitor.exists) return reply('请允许本站使用 Cookie，再刷新页面后重试', 403);
 
   try {
-    const { submissionId, message, screenshot } = await validateFeedback(await readFeedbackBody(request));
+    const body = await readFeedbackBody(request);
+    const received = performance.now();
+    timings.push(`read;dur=${(received - started).toFixed(1)}`);
+    const { submissionId, message, screenshot } = await validateFeedback(body);
+    const validated = performance.now();
+    timings.push(`validate;dur=${(validated - received).toFixed(1)}`);
     const mailEnabled = feedbackMailEnabled();
     const { status, mailId } = await prisma.$transaction(async tx => {
       // Serialize this visitor's submissions across app instances before checking the rolling limit.
@@ -48,20 +59,24 @@ export async function POST(request: NextRequest) {
       return { status: 201, mailId: mailEnabled ? feedback.id : null };
     }, { isolationLevel: 'ReadCommitted' });
 
-    if (status === 429) return json('提交次数过多，请稍后再试', status);
+    timings.push(`save;dur=${(performance.now() - validated).toFixed(1)}`);
+
+    if (status === 429) return reply('提交次数过多，请稍后再试', status);
     if (mailId) {
       after(async () => {
         try {
+          // Queue initialization belongs to the post-response notification task.
+          const { enqueueFeedbackMail } = await import('@/app/lib/siteFeedbackQueue');
           await enqueueFeedbackMail(mailId);
         } catch {
           console.error('[feedback-mail] Queue publish failed, feedback remains pending');
         }
       });
     }
-    return json('已收到你的反馈，谢谢！', status);
+    return reply('已收到你的反馈，谢谢！', status);
   } catch (error) {
-    if (error instanceof FeedbackInputError) return json(error.message, error.status);
+    if (error instanceof FeedbackInputError) return reply(error.message, error.status);
     console.error('[site-feedback] Database write failed');
-    return json('反馈暂时无法保存，请稍后重试', 503);
+    return reply('反馈暂时无法保存，请稍后重试', 503);
   }
 }

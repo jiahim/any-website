@@ -123,12 +123,22 @@ function HotSearchSection({ source, title }: { source: 'website' | 'social'; tit
           </ul>
           {additionalItems.length > 0 && (
             <>
+              <ul id={moreId} role="list" hidden={!isExpanded}>
+                {isExpanded && additionalItems.map(item => <HotSearchRow key={item.path} item={item} />)}
+              </ul>
               <button
                 type="button"
                 aria-expanded={isExpanded}
                 aria-controls={moreId}
-                onClick={() => setIsExpanded(expanded => !expanded)}
-                className="flex min-h-11 w-full items-center justify-between gap-3 px-4 text-left text-sm font-medium text-[#a63c21] hover:bg-[#f0e9de]/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#d94f2b] sm:px-5"
+                onClick={event => {
+                  const button = event.currentTarget;
+                  setIsExpanded(expanded => !expanded);
+                  if (isExpanded) {
+                    // Keep the control visible below the sticky header after the list shrinks.
+                    requestAnimationFrame(() => button.scrollIntoView({ block: 'nearest', behavior: 'instant' }));
+                  }
+                }}
+                className="flex min-h-11 w-full scroll-mt-20 items-center justify-between gap-3 px-4 text-left text-sm font-medium text-[#a63c21] hover:bg-[#f0e9de]/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#d94f2b] sm:px-5"
               >
                 <span>
                   {isExpanded ? '收起' : '查看更多'}
@@ -138,9 +148,6 @@ function HotSearchSection({ source, title }: { source: 'website' | 'social'; tit
                   <path d="m4 6 4 4 4-4" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               </button>
-              <ul id={moreId} role="list" hidden={!isExpanded} className="border-t border-[#e7e0d6] [&>li:last-child]:border-b-0">
-                {isExpanded && additionalItems.map(item => <HotSearchRow key={item.path} item={item} />)}
-              </ul>
             </>
           )}
           {trendingError && (
@@ -489,31 +496,20 @@ export default function Home() {
       {/* ===== 页脚 ===== */}
       <footer style={{ borderTop: '1px solid rgba(0,0,0,0.06)' }}>
         <div className="max-w-5xl mx-auto px-5 sm:px-8">
-          <div className="py-10 sm:py-12">
-            <p className="mb-5 text-[11px] uppercase tracking-[0.15em] text-[#a8a29e]">
-              友情链接
-            </p>
-            <nav aria-label="友情链接" className="grid gap-px overflow-hidden border border-[#e7e0d6] bg-[#e7e0d6]">
-              <a
-                href="https://jiahim.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group flex items-center justify-between gap-5 bg-[#faf6f0] px-5 py-5 transition-colors duration-300 hover:bg-white focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#d94f2b] sm:px-6 sm:py-6"
-              >
-                <span>
-                  <span className="block text-[11px] uppercase tracking-[0.12em] text-[#a8a29e]">
-                    我的主页
-                  </span>
-                  <span className="mt-1.5 block text-[15px] font-medium text-[#1c1917]">
-                    JiaHim 的数字自留地
-                  </span>
-                </span>
-                <ExternalLinkIcon />
-              </a>
-            </nav>
-          </div>
+          <p className="flex flex-col items-center pt-6 text-sm text-[#57534e] sm:flex-row sm:gap-2 sm:pt-8">
+            <span>由 JiaHim 创作</span>
+            <span aria-hidden="true" className="hidden text-[#a8a29e] sm:inline">·</span>
+            <a
+              href="https://jiahim.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 items-center gap-1 text-[#a63c21] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d94f2b]"
+            >
+              去我的主页看看 <span aria-hidden="true">↗</span>
+            </a>
+          </p>
 
-          <div className="flex flex-col items-center justify-between gap-4 border-t border-black/[0.06] py-8 sm:flex-row sm:py-10">
+          <div className="flex flex-col items-center justify-between gap-4 py-5 sm:flex-row sm:py-6">
             <span className="text-[13px] text-[#a8a29e]">
               &copy; {currentYear} 网站任意门
             </span>
