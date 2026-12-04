@@ -1,7 +1,7 @@
-import { ModelProviderConfigError, resolveModelProviderConfig } from '@/app/config/modelProviders';
-import { selectModelSocialKeywords, SocialKeywordOutputError, type SocialHotTitle } from './discovery';
-import { buildThinkingRequestOptions, buildTokenLimitRequestOptions, getNoThinkPromptSuffix } from './modelProvider';
-import { stripThinkContent } from './thinkFilter';
+import { ModelProviderConfigError, resolveModelProviderConfig } from '../config/modelProviders.ts';
+import { selectModelSocialKeywords, SocialKeywordOutputError, type SocialHotTitle } from './discovery.ts';
+import { buildThinkingRequestOptions, buildTokenLimitRequestOptions, getNoThinkPromptSuffix } from './modelProvider.ts';
+import { stripThinkContent } from './thinkFilter.ts';
 
 const SYSTEM_PROMPT = [
   '你在给一个探索网站挑热榜入口。从每条标题中选一个最值得探索的原文主题。',

@@ -193,7 +193,7 @@ const TIER_LABEL: Record<ModelTier, string> = {
 };
 
 export class ModelProviderConfigError extends Error {
-  readonly reason?: 'missing_provider' | 'unknown_provider' | 'model_unavailable' | 'missing_api_key';
+  readonly reason?: 'missing_provider' | 'unknown_provider' | 'model_unavailable' | 'missing_api_key' | 'invalid_api_key';
 
   constructor(message: string, reason?: ModelProviderConfigError['reason']) {
     super(message);
@@ -279,6 +279,15 @@ export function resolveModelProviderConfig(
     throw new ModelProviderConfigError(
       `缺少环境变量 ${provider.apiKeyEnv}（${provider.name}${TIER_LABEL[tier]}模型）`,
       'missing_api_key',
+    );
+  }
+
+  // Model API keys must be visible ASCII tokens. Masked UI values (•••• / ****)
+  // and pasted control characters must fail before constructing an HTTP header.
+  if (/[^\x21-\x7e]/.test(apiKey) || /^\*+$/.test(apiKey)) {
+    throw new ModelProviderConfigError(
+      `${provider.apiKeyEnv} 格式无效，请填写真实 API Key，不要填写掩码、空白或非 ASCII 字符`,
+      'invalid_api_key',
     );
   }
 
